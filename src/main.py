@@ -19,7 +19,7 @@ def weapon_site(weaponClass):
 def weapon_parsing(wSite): #wSite = beautiful soup of weapon site
     for wTableData in wSite.find_all("tbody"):
         
-        wTree = wTableData.find_all("td", class_="text--left",limit=1)
+        wTree = wTableData.find_all("td", class_="text--left")
 
         for treeData in wTree:
             treeName = treeData.find("a", href=True).text
@@ -29,8 +29,9 @@ def weapon_parsing(wSite): #wSite = beautiful soup of weapon site
             affinity = element.find_next_sibling("td")
             defense = affinity.find_next_sibling("td")
 
-            print(treeName)
-            print(defense.text)
+
+
+
 
 
         
