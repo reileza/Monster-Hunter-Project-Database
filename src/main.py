@@ -1,100 +1,44 @@
 #imports and libraries
-import requests
+from curl_cffi import requests #the website is protected -> mimic real browser's TLS handshake
 import csv
 from bs4 import BeautifulSoup, NavigableString, Tag
 import re
 
 #site of weapon info
-swAxeURL = "https://monsterhunterrise.wiki.fextralife.com/Switch_Axe_Weapon_Tree"
-repSwAxe = requests.get(swAxeURL)
+# weaponURL = "https://www.grindosaur.com/en/games/monster-hunter-rise/weapons/" + "bows"
+# requestURL = requests.get(weaponURL, impersonate="chrome")
+# weaponSiteData = BeautifulSoup(requestURL.text, 'html.parser')
 
-swAxeData = BeautifulSoup(repSwAxe.text, 'html.parser')
+def weapon_site(weaponClass):
+    weaponURL = "https://www.grindosaur.com/en/games/monster-hunter-rise/weapons/" + weaponClass
+    requestURL = requests.get(weaponURL, impersonate="chrome")
+    weaponSiteData = BeautifulSoup(requestURL.text, 'html.parser')
 
-def ignore_titles(tag):
-    ignoreKeywords = {"Wiki", "Tree","Categories", "Category:", None}
-    return tag.name == "a" and tag.get("title") not in ignoreKeywords
+    return weaponSiteData
 
 def weapon_parsing(wSite): #wSite = beautiful soup of weapon site
-    count = 0
-    # wTree = wSite.find_all("h3", class_="special", id=re.compile("Switch_Axe"))
-    # print(wTree, "\n")
-
-    # for wHeader in wSite.find_all("h3", class_="special", id=re.compile("Switch_Axe")):
-    #     wTree = wHeader.find_all("a", href=True)
-    #     for wData in wTree:
-    #         wName = wData.get("title")
-    #         print(wName)
+    for wTableData in wSite.find_all("tbody"):
         
-    # wDatas = wSite.select('h3.special[id^="Switch Axe"]')
+        wTree = wTableData.find_all("td", class_="text--left",limit=1)
+
+        for treeData in wTree:
+            treeName = treeData.find("a", href=True).text
+            rarity = treeData.find_next("td")
+            attack = rarity.find_next_sibling("td")
+            element = attack.find_next_sibling("td")
+            affinity = element.find_next_sibling("td")
+            defense = affinity.find_next_sibling("td")
+
+            print(treeName)
+            print(defense.text)
 
 
-    # for wData in wSite.find_all("h3", class_="special"):
-
-    # for wTree in wSite.find_all("a", href=True, title=re.compile("Tree"), limit=6)[1:]:
-    #     print(wTree.get("title"))
-
-    # for br in wSite.find_all('br'):
-    #     nextS = br.next_sibling
-    #     if not (nextS and isinstance(nextS, NavigableString)):
-    #         continue
-    #     nextS2 = nextS.next_sibling
-    #     if (nextS2 and isinstance(nextS2, Tag) and nextS2.name == 'br'):
-    #         text = str(nextS).strip()
-    #         if text:
-    #             print(nextS)
-
-
-    span = wSite.find("span", attrs)
-
- 
-    for wData in wSite.select("li a", limit=2010)[85:]: #ignore the end and the beginning the blank spaces are counted in limit
-        if(wData.text != ""):
-            wName = wData.text
-            # print(wName)
-            
-
-            # wDetails = wData.select_one('span[typeof = "mw:File"]')
-            # if(wDetails != None):
-            #     print(wDetails.get_text)
-            # wDetails = wData.select('span[typeof= "mw:File"]')
-            # # for i in wDetails:
-            # #     if(i.text != None):
-            # #         print(i.text)
-            # if(wData.find_next("br") != None):
-            #     wAtk = wData.find_next("br")
-            #     print(wAtk.get_text())
-
-
-
-    # for wList in wSite.find_all("li"):
-    #     wName = wList.find("a", href = True)
-    #     if(wName.get("title") != None):
-    #         print(wName.get("title"))
-
-    # for wData in wSite.find_all("a", href=True):
-    #     wName = wData.get("title")
-    #         print(wName)
-        # for wData in wTree.find_all('a', href=True):
-        #     print(wData.get("title"))
-        # wName = wTree.get("title")
-        # print(wName)
-
-    # junk = wSite = wSite.find('a', href=True, title="Switch Axe")
-    # junkTitle = junk.get("title")
-    # print(junkTitle)
-    # for wData in wSite.find_all('a', href=True): #find all <a href keyword
-    #     wName = wData.get("title") #gets the title of the <a href -> weapon name
-
-    #     if (wName != None):
-    #         print(wName)
-    #         count +=1
-
-
-
+        
 
 
 def main():
-    weapon_parsing(swAxeData)
+    # weapon_parsing(weaponSiteData)
+    weapon_parsing(weapon_site("bows"))
 
 if __name__ == "__main__":
     main()
