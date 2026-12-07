@@ -1,0 +1,1 @@
+INSERT INTO sword_shield (name, rarity, attack, element, affinity, defense, tree) VALUES 
